@@ -1,6 +1,6 @@
 # Computer Storage 101 labs
 
-Small programs to run alongside the Computer Storage 101 videos. The Python labs need Python 3 and nothing else.
+Small programs to run alongside the Computer Storage 101 videos, and the Storage Algorithms 201 deep dives for software engineers. The Python labs need Python 3 and nothing else.
 
 ## Episode 1: the memory hierarchy
 
@@ -176,6 +176,23 @@ Things to try:
 
 - Cover the results and predict all sixteen numbers first.
 - Run the drill with `--to` and a USB drive. How long would your whole computer take at that speed?
+
+## Storage Algorithms 201, episode 3: LSM trees
+
+**Build a small LSM tree.** The script has a log, a table in memory, sorted files and a merge, in under 300 lines. It runs anywhere Python does, and it works in a temporary folder. It has no manifest, so do not keep real data in it.
+
+```
+cd 201-03-lsm-trees
+python3 lsm.py --example   # one key: write, overwrite, delete, and what each read costs
+python3 lsm.py --writes    # bytes written, against updating 8 KB pages in place
+python3 lsm.py --queue     # a queue, and the deleted records a scan has to cross
+python3 lsm.py --crash     # lose power halfway through a log record, then recover
+```
+
+Things to try:
+
+- Before you run `--example`, count the records on disk for the key before the merge and after it.
+- Change the size of the table in memory. What happens to the bytes written, and to the cost of a read?
 
 Your timings will differ from the ones in the videos. They depend on your computer.
 
