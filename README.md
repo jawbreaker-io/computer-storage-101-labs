@@ -177,6 +177,31 @@ Things to try:
 - Cover the results and predict all sixteen numbers first.
 - Run the drill with `--to` and a USB drive. How long would your whole computer take at that speed?
 
+## Storage Algorithms 201, episode 1: B+ trees
+
+**Build a B+ tree and race a split.** The script grows a tree page by page, then reads it while pages are splitting, with and without the links between pages. It also counts what random keys do to page fill and to a small cache. It runs anywhere Python does and writes nothing to your drive.
+
+```
+cd 201-01-b-plus-trees
+python3 btree.py --example   # eleven keys in tiny pages, and every split on the way
+python3 btree.py --fanout    # how many rows each extra level can reach
+python3 btree.py --race      # read during a split, with and without right-links
+python3 btree.py --fill      # sorted keys against random keys: how full are the pages?
+python3 btree.py --cache     # the same keys with a small cache: how many page reads?
+```
+
+**Try it on a real PostgreSQL.** The second script fills two tables, one with random UUIDs and one with ordered ones, then compares index size, levels and log. Use a test server that you own, with nothing else running on it. It needs PostgreSQL 14 or later and a superuser. The full run takes a few minutes and about 2.5 GB of disk, and it drops its own schema at the end.
+
+```
+psql -v rows=1000000 -f random_keys.sql   # a quick look
+psql -f random_keys.sql                   # ten million rows, as in the video
+```
+
+Things to try:
+
+- Before you run `--example`, work out how many pages the last insert has to write.
+- Run `python3 btree.py --fill --key-bytes 100`. What happens to the number of levels, and why?
+
 ## Storage Algorithms 201, episode 3: LSM trees
 
 **Build a small LSM tree.** The script has a log, a table in memory, sorted files and a merge, in under 300 lines. It runs anywhere Python does, and it works in a temporary folder. It has no manifest, so do not keep real data in it.
