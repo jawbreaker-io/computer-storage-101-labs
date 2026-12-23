@@ -238,6 +238,23 @@ Things to try:
 - Before you run `--formula`, work out the error rate for 10 bits and 7 probes by hand.
 - Build a filter for 100,000 keys, then add a million. What does it say about a key you never added?
 
+## Storage Algorithms 201, episode 6: Cache eviction beyond LRU
+
+**Replay one trace through six eviction policies.** The script holds LRU, CLOCK, ARC, W-TinyLFU, S3-FIFO and SIEVE in about 400 lines, plus the best possible policy to compare them with. It shows what a loop and a table scan do to each one, counts the hits that have to change a shared list, and runs the read-twice pattern that beats the newer policies. It needs only Python and writes nothing to your drive.
+
+```
+cd 201-06-cache-eviction
+python3 cache_lab.py                       # every demo
+python3 cache_lab.py --loop                # the five-page loop from the video
+python3 cache_lab.py --scan                # what a full scan leaves behind
+python3 cache_lab.py --trace my_keys.txt   # your own trace, one key on each line
+```
+
+Things to try:
+
+- Before you run `--loop`, guess which policies get any hits. Then make the loop bigger and guess again.
+- Log the keys your own app asks its cache for, and replay them with `--trace`. Which policy wins, and by how many misses?
+
 ## Storage Algorithms 201, episode 7: LZ4 and Zstandard
 
 **Build a working LZ4 compressor, then see what Zstandard adds.** The script writes the real LZ4 block format, so the real library can read its output. It shows every step for four short lines of text, compares its sizes with real LZ4 and Zstandard, looks at the bytes LZ4 leaves behind, and packs 10,000 small records alone, in blocks and with a dictionary. It writes nothing to your drive.
@@ -255,6 +272,36 @@ Things to try:
 - Change `HASH_BITS` from 12 to 8, then run `--compare`. How much bigger is the output?
 - Before you run `--load`, work out which one loads 1 GB first from a disk that reads 100 MB/s.
 
+## Storage Algorithms 201, episode 9: content-defined chunking
+
+**Build a small deduplicating backup tool.** It cuts files into chunks, stores each different chunk once, and restores any snapshot byte for byte. It shows why one added byte ruins fixed-size blocks, what deleting a backup really frees, and how chunk sizes alone can name a file. The demos work on practice files in a temporary folder and delete them at the end. It needs only Python. Don't keep real backups in it.
+
+```
+cd 201-09-content-defined-chunking
+python3 dedup.py                        # every demo
+python3 dedup.py --example              # add one byte, count the changed chunks
+python3 dedup.py --compare OLD NEW      # two versions of your own file or folder
+```
+
+Things to try:
+
+- Run `--compare` on two versions of something you back up. It only reads them. Which chunk size saves the most, and how many chunks does that leave you to index?
+
+## Storage Algorithms 201, episode 10: checksums and Merkle trees
+
+**Damage data in different ways and see which checks notice.** The script compares a byte sum with CRC-32, forges a message that keeps its CRC, tests three places to keep a checksum, and uses a Merkle tree to find one flipped bit in a 64 MB file. It needs only Python. The practice file goes in a temporary folder and is deleted at the end.
+
+```
+cd 201-10-merkle-trees
+python3 merkle.py               # every demo
+python3 merkle.py --place       # four disk faults, three places for the checksum
+python3 merkle.py --replicas    # compare a million keys on two machines
+```
+
+Things to try:
+
+- Raise `LEAF_BITS` from 15 to 16 near the top of the file, which doubles the leaves, and run `--replicas`. Then double them again. How many keys get sent?
+
 ## Storage Algorithms 201, episode 11: Reed-Solomon coding
 
 **Build an erasure code, then find the losses that break it.** The script does arithmetic on single bytes, encodes the word DISK with two parity bytes, and rebuilds any two that go missing. Then it counts the losses that a common matrix can't undo, compares Reed-Solomon 12 + 4 with a local code of the same size, and shows what one silent wrong byte does. It runs anywhere Python does and writes nothing to your drive.
@@ -270,6 +317,37 @@ Things to try:
 
 - Two of the 462 ways to lose five pieces from `powers 6 5` can't be undone. Which two? Then try `cauchy 6 5`.
 - Before you run `--field`, work out seven times three by doubling and adding.
+
+## Storage Algorithms 201, episode 12: Consistent Hashing vs CRUSH
+
+Folder: `201-12-consistent-hashing-crush`. Python 3, no packages to install.
+
+`placement.py` places the same keys with `hash % n`, a ring with tokens and a CRUSH-style draw of straws, then breaks each one.
+
+    python3 placement.py --grow     # add an 11th server and count the keys that move
+    python3 placement.py --racks    # lose a rack
+    python3 placement.py            # all nine experiments, about 20 seconds
+
+To try the exercise from the video, change `RACKS = (3, 4)` to `RACKS = (3, 4, 5)` and run `--racks`.
+
+It's a small simulation. Ceph's own hash, logarithm and retry rules differ, so a real cluster gives other numbers.
+
+## Storage Algorithms 201, episode 13: Raft and quorums
+
+**Crash a Raft cluster as often as you like.** Every server, disk and network link is simulated, so a run takes seconds and the same seed gives the same result. You can split the network, stall the leader's disk, make a server forget its vote, and compare it all with a leaderless store that uses R + W > N. It needs only Python and writes nothing to your drive.
+
+```
+cd 201-13-raft-quorums
+python3 raft.py               # every demo, up to about two minutes
+python3 raft.py --split       # split five servers 3 to 2, then heal the network
+python3 raft.py --slowdisk    # a leader whose disk stalls
+```
+
+Things to try:
+
+- Change `TIMEOUT = (150, 300)` to `(1000, 2000)` and run `--slowdisk` again. How many leader changes are there now, and how long do writes stop for?
+
+The network and disk times are made up, so the results show how the rules behave, not how fast a real product is.
 
 Your timings will differ from the ones in the videos. They depend on your computer.
 
