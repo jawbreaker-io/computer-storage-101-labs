@@ -194,6 +194,25 @@ Things to try:
 - Before you run `--example`, count the records on disk for the key before the merge and after it.
 - Change the size of the table in memory. What happens to the bytes written, and to the cost of a read?
 
+## Storage Algorithms 201, episode 5: Bloom and Ribbon filters
+
+**Build both filters and measure them.** The script builds a Bloom filter and a small Ribbon filter, checks their error rates against the formula, and counts the file reads they save. The last test simulates filters that outgrow the cache. It runs anywhere Python does and writes nothing to your drive.
+
+```
+cd 201-05-bloom-filters
+python3 filters.py             # all five tests, about half a minute
+python3 filters.py --formula   # measured false positives, against the formula
+python3 filters.py --blocked   # what keeping each key in one cache line costs
+python3 filters.py --ribbon    # a Ribbon filter against a Bloom filter
+python3 filters.py --files     # file reads for a missing key, with and without filters
+python3 filters.py --cache     # what happens when the filters outgrow the cache
+```
+
+Things to try:
+
+- Before you run `--formula`, work out the error rate for 10 bits and 7 probes by hand.
+- Build a filter for 100,000 keys, then add a million. What does it say about a key you never added?
+
 Your timings will differ from the ones in the videos. They depend on your computer.
 
 ## License
