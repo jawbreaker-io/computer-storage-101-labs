@@ -272,6 +272,24 @@ Things to try:
 - Change `HASH_BITS` from 12 to 8, then run `--compare`. How much bigger is the output?
 - Before you run `--load`, work out which one loads 1 GB first from a disk that reads 100 MB/s.
 
+## Storage Algorithms 201, episode 8: how Parquet encodes data
+
+**Build Parquet's encodings by hand, then check them against real files.** The script turns 24 rows into six bytes, stores a million country names four ways, shrinks timestamps by keeping only the gaps, counts the pages a filter has to read, and fills up a dictionary. It decodes everything again to check it. With `--real` it writes the same columns with PyArrow and compares the sizes, using a temporary folder.
+
+```
+cd 201-08-parquet-encoding
+python3 parquet_lab.py               # every demo, in under a minute
+python3 parquet_lab.py --example     # the 24 rows from the video
+pip install pyarrow                  # only for the comparison
+python3 parquet_lab.py --real        # the same columns in real Parquet files
+```
+
+Things to try:
+
+- Change `MIN_RUN` from 8 to 2, then run `--columns`. Before you do, guess whether the shuffled column shrinks or grows.
+- Run `--delta` and explain why sorting by country makes the times bigger.
+- Change `DICT_LIMIT` to `1 << 19`, then run `--fallback`. How many rows keep their codes now?
+
 ## Storage Algorithms 201, episode 9: content-defined chunking
 
 **Build a small deduplicating backup tool.** It cuts files into chunks, stores each different chunk once, and restores any snapshot byte for byte. It shows why one added byte ruins fixed-size blocks, what deleting a backup really frees, and how chunk sizes alone can name a file. The demos work on practice files in a temporary folder and delete them at the end. It needs only Python. Don't keep real backups in it.
