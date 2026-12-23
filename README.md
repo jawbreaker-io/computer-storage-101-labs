@@ -238,6 +238,39 @@ Things to try:
 - Before you run `--formula`, work out the error rate for 10 bits and 7 probes by hand.
 - Build a filter for 100,000 keys, then add a million. What does it say about a key you never added?
 
+## Storage Algorithms 201, episode 7: LZ4 and Zstandard
+
+**Build a working LZ4 compressor, then see what Zstandard adds.** The script writes the real LZ4 block format, so the real library can read its output. It shows every step for four short lines of text, compares its sizes with real LZ4 and Zstandard, looks at the bytes LZ4 leaves behind, and packs 10,000 small records alone, in blocks and with a dictionary. It writes nothing to your drive.
+
+```
+cd 201-07-lz4-zstandard
+pip install lz4 zstandard        # only for the comparisons
+python3 tinylz4.py               # every demo, in a few seconds
+python3 tinylz4.py --example     # the four lines from the video
+python3 tinylz4.py yourfile      # compress your own file and check it comes back
+```
+
+Things to try:
+
+- Change `HASH_BITS` from 12 to 8, then run `--compare`. How much bigger is the output?
+- Before you run `--load`, work out which one loads 1 GB first from a disk that reads 100 MB/s.
+
+## Storage Algorithms 201, episode 11: Reed-Solomon coding
+
+**Build an erasure code, then find the losses that break it.** The script does arithmetic on single bytes, encodes the word DISK with two parity bytes, and rebuilds any two that go missing. Then it counts the losses that a common matrix can't undo, compares Reed-Solomon 12 + 4 with a local code of the same size, and shows what one silent wrong byte does. It runs anywhere Python does and writes nothing to your drive.
+
+```
+cd 201-11-reed-solomon
+python3 rs.py                       # every demo, in a few seconds
+python3 rs.py --example             # the DISK example from the video
+python3 rs.py --check powers 6 5    # try every loss from a code of your own
+```
+
+Things to try:
+
+- Two of the 462 ways to lose five pieces from `powers 6 5` can't be undone. Which two? Then try `cauchy 6 5`.
+- Before you run `--field`, work out seven times three by doubling and adding.
+
 Your timings will differ from the ones in the videos. They depend on your computer.
 
 ## License
