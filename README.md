@@ -202,6 +202,22 @@ Things to try:
 - Before you run `--example`, work out how many pages the last insert has to write.
 - Run `python3 btree.py --fill --key-bytes 100`. What happens to the number of levels, and why?
 
+## Storage Algorithms 201, episode 2: write-ahead logging
+
+**Build a write-ahead log, then crash it at every byte.** The script keeps account balances in 8 KB pages, logs every payment first, and recovers with redo. It cuts the log after each byte and checks every balance, measures group commit with a flush that takes 1 ms, tears a page in half, counts what full-page copies cost, and shows why a failed fsync must not be tried again. The disk is simulated, except with `--real`, which flushes a temporary file on your own disk.
+
+```
+cd 201-02-write-ahead-log
+python3 wal.py              # all five tests, in about 20 seconds
+python3 wal.py --crash      # only the crash test
+python3 wal.py --real       # group commit again, on your own disk
+```
+
+Things to try:
+
+- Delete the two lines that compare the page's number with the record's (`if page[0] >= lsn:` and its `return`), then run `--crash`. Why is the grand total still right?
+- Before you run `--group`, guess how many of 50 sessions share one flush.
+
 ## Storage Algorithms 201, episode 3: LSM trees
 
 **Build a small LSM tree.** The script has a log, a table in memory, sorted files and a merge, in under 300 lines. It runs anywhere Python does, and it works in a temporary folder. It has no manifest, so do not keep real data in it.
