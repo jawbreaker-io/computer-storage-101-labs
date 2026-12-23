@@ -153,6 +153,30 @@ Things to try:
 - Before you run it, work out the extra space for 4 + 2 and 10 + 4.
 - You have three buildings and a 6 + 3 code. How many pieces go in each, and what is left if one building goes dark?
 
+## Episode 14: backup, RAID and snapshots
+
+**Time your own restore.** The first script makes a practice folder, backs it up, deletes it, brings it back, checks every file and tells you how long that took. It runs anywhere Python does, and it only deletes its own practice copy.
+
+```
+cd 14-backup-raid-snapshots
+python3 restore_drill.py                      # a 500 MB practice folder
+python3 restore_drill.py --folder ~/Pictures  # practise on a copy of your own folder
+python3 restore_drill.py --to /media/usb      # put the backup on another drive
+```
+
+**Run the four disasters.** The second script puts 240 small files behind a mirror, a sync, a snapshot and a backup. Then it runs a dead disk, a bad delete, ransomware and a fire against each one, and counts the files that come back.
+
+```
+sudo python3 four_disasters.py
+```
+
+It needs Linux, `btrfs-progs`, `rsync` and Python 3. It works only on small disk images in a temporary folder, and it needs `sudo` to mount them. Your own drive is not changed.
+
+Things to try:
+
+- Cover the results and predict all sixteen numbers first.
+- Run the drill with `--to` and a USB drive. How long would your whole computer take at that speed?
+
 Your timings will differ from the ones in the videos. They depend on your computer.
 
 ## License
