@@ -219,6 +219,23 @@ Things to try:
 - Before you run `--example`, count the records on disk for the key before the merge and after it.
 - Change the size of the table in memory. What happens to the bytes written, and to the cost of a read?
 
+## Storage Algorithms 201, episode 4: LSM compaction
+
+**Merge the same LSM tree three ways.** `compaction.py` adds levels to the tree from episode 3, then runs leveled, tiered and hybrid compaction on the same writes. It counts how often each byte is written, how many files a read checks and how much disk is used, and it shows merging fall behind until writes stop. It needs only Python and works in a temporary folder. Don't keep real data in it.
+
+```
+cd 201-04-lsm-compaction
+python3 compaction.py            # every demo, in about three minutes
+python3 compaction.py --costs    # write, read and space costs of each strategy
+python3 compaction.py --stall    # limit the disk, and watch level 0 fill up
+```
+
+`lsm.py` in this folder is a copy of the script from episode 3, so the lab runs on its own.
+
+Things to try:
+
+- Change leveled so each level is 4 times the size of the one above, not 10: set `fanout, trigger = 4, 4`. Guess what happens to the writes, then run `--costs`.
+
 ## Storage Algorithms 201, episode 5: Bloom and Ribbon filters
 
 **Build both filters and measure them.** The script builds a Bloom filter and a small Ribbon filter, checks their error rates against the formula, and counts the file reads they save. The last test simulates filters that outgrow the cache. It runs anywhere Python does and writes nothing to your drive.
