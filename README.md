@@ -104,6 +104,55 @@ sudo bash delete_lab.sh photo.jpg   # or use a copy of yours
 
 It needs Linux, `e2fsprogs`, `util-linux` and Python 3. It works only on a 64 MB disk image that it makes in a temporary folder, and it needs `sudo` to mount that image. Your own drive and your photo are not changed.
 
+## Episode 11: RAID
+
+**Lose a whole drive and get every byte back.** The script splits a file over four "drives" the way RAID 5 does, deletes one, rebuilds it from the other three and compares checksums. It runs anywhere Python does. The drives are ordinary files in a temporary folder, so your own drive and your file are not changed.
+
+```
+cd 11-raid-levels
+python3 raid_lab.py              # random data, one drive lost
+python3 raid_lab.py photo.jpg    # the same with your own file
+python3 raid_lab.py --lose 2     # two drives lost, and why it gives up
+python3 raid_lab.py --write      # one small write, step by step
+python3 raid_lab.py --pairs      # which levels survive which two drives
+```
+
+Things to try:
+
+- Work out the new parity for `--write` by hand before you run it.
+- The rebuild is one call to `xor`. Where does the code know which drive was lost?
+
+## Episode 12: block, file and object storage
+
+**Change one byte, three ways.** The script starts three small practice servers on your own computer: one takes block numbers, one takes paths and one takes keys over HTTP. It saves an 8 MB photo in each, changes one byte, renames a folder, and counts every request and every byte. It runs anywhere Python does.
+
+```
+cd 12-block-file-object
+python3 block_file_object.py           # save, change one byte, rename a folder
+python3 block_file_object.py --clash   # two computers share one block volume
+```
+
+Things to try:
+
+- Before you run it, guess which one needs the most requests to rename a folder of 100 files.
+- Set `FOLDER_FILES = 10` and run it again. Which row changes?
+
+## Episode 13: erasure coding
+
+**Lose every possible set of pieces.** The script builds the codes from the video, including a small Reed-Solomon code, then removes every possible set of pieces and tries to rebuild the data. It ends with a table that compares three full copies with 4 + 2, 10 + 4 and 17 + 3. It runs anywhere Python does and writes nothing to your drive.
+
+```
+cd 13-erasure-coding
+python3 erasure_lab.py               # every demo and the comparison table
+python3 erasure_lab.py --code 6 3    # test a code of your own
+python3 erasure_lab.py --chance 1    # a 1% chance that a piece fails before repair
+```
+
+Things to try:
+
+- Before you run it, work out the extra space for 4 + 2 and 10 + 4.
+- You have three buildings and a 6 + 3 code. How many pieces go in each, and what is left if one building goes dark?
+
 Your timings will differ from the ones in the videos. They depend on your computer.
 
 ## License
